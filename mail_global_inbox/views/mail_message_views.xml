@@ -81,12 +81,35 @@
         </field>
     </record>
 
+    <record id="view_mail_message_global_search" model="ir.ui.view">
+        <field name="name">mail.message.global.search</field>
+        <field name="model">mail.message</field>
+        <field name="inherit_id" ref="mail.view_message_search" />
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[last()]" position="after">
+                <filter
+                    name="outgoing_comments_notifications"
+                    string="Outgoing Emails, Comments and User Notifications"
+                    domain="[('message_type', 'in', ['email_outgoing', 'comment', 'user_notification'])]"
+                />
+                <separator />
+            </xpath>
+        </field>
+    </record>
+
     <record id="action_global_emails" model="ir.actions.act_window">
         <field name="name">All Emails</field>
         <field name="res_model">mail.message</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('message_type', '=', 'email')]</field>
-        <field name="context">{'default_message_type': 'email'}</field>
+        <field name="search_view_id" ref="view_mail_message_global_search" />
+        <field name="domain">
+            [('message_type', 'in', ['email', 'email_outgoing', 'comment', 'user_notification'])]
+        </field>
+        <field name="context">
+            {'default_message_type': 'email', 'search_default_outgoing_comments_notifications': 1}
+        </field>
         <field
             name="view_ids"
             eval="[
